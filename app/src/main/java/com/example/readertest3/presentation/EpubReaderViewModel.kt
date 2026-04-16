@@ -14,7 +14,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.readium.r2.shared.publication.Locator
-import org.readium.r2.shared.publication.epub.pageList
 import java.io.File
 import java.io.FileOutputStream
 import javax.inject.Inject
@@ -35,7 +34,7 @@ class EpubReaderViewModel @Inject constructor(
     fun onPageChanged(locator: Locator) {
         _state.update {
             it.copy(
-                currentPage = locator.locations.position ?: 0,
+                progress = locator.locations.totalProgression ?: 0.0,
             )
         }
         savePageUseCase(locator)
@@ -67,7 +66,6 @@ class EpubReaderViewModel @Inject constructor(
                 _state.update {
                     it.copy(
                         publication = publication,
-                        pageCount = publication?.pageList?.size ?: 0,
                     )
                 }
             }
@@ -76,7 +74,7 @@ class EpubReaderViewModel @Inject constructor(
                 _state.update {
                     it.copy(
                         initialLocator = locator,
-                        currentPage = locator?.locations?.position ?: 0
+                        progress = locator?.locations?.totalProgression ?: 0.0,
                     )
                 }
             } catch (e: Exception) {
